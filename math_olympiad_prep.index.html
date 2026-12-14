@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গণিত অলিম্পিয়াড প্রস্তুতি | Math Olympiad Prep</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Bengali"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Noto Sans Bengali & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+        }
+        .katex {
+            font-size: 1.1em;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-indigo-500/20">
+                    ∑
+                </div>
+                <div>
+                    <h1 id="app-title" class="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white leading-tight">
+                        গণিত অলিম্পিয়াড
+                    </h1>
+                    <p id="app-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+                        সমস্যা সমাধান ও অনুশীলন প্ল্যাটফর্ম
+                    </p>
+                </div>
+            </div>
+
+            <!-- Stats & Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Solved Progress Pill -->
+                <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-sm font-medium">
+                    <i data-lucide="trophy" class="w-4 h-4"></i>
+                    <span id="solved-counter-label">সমাধান:</span>
+                    <span id="solved-count" class="font-bold">0/0</span>
+                </div>
+
+                <!-- Scientific Calculator Toggle -->
+                <button onclick="toggleCalculator()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-sm font-semibold transition-all active:scale-95" title="Scientific Calculator">
+                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                    <span id="btn-calc-label" class="hidden sm:inline">ক্যালকুলেটর</span>
+                </button>
+
+                <!-- Admin-Only Add Problem Button (Hidden unless Admin signs in) -->
+                <button id="admin-add-btn" onclick="openAddModal()" class="hidden items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition-all active:scale-95">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span id="btn-add-problem">+ নতুন ম্যাথ</span>
+                </button>
+
+                <!-- Google Sign-In / User Profile Section -->
+                <div id="auth-container">
+                    <button onclick="signInWithGoogle()" id="google-signin-btn" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold shadow-sm transition-all active:scale-95">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                        <span id="btn-signin-text">Sign in</span>
+                    </button>
+                </div>
+
+                <!-- Language Toggle -->
+                <button onclick="toggleLanguage()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold border border-slate-200 dark:border-slate-700 transition-colors" title="Switch Language">
+                    <i data-lucide="languages" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                    <span id="lang-toggle-text">English</span>
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors" aria-label="Toggle Theme">
+                    <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Filter & Search Bar -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 mb-6 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                <!-- Search Input -->
+                <div class="md:col-span-4 relative">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="search-input" oninput="applyFilters()" placeholder="সমস্যা বা সাল খুঁজুন (যেমন: BdMO 2024)..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- Category Filter -->
+                <div class="md:col-span-5 flex flex-wrap gap-1.5" id="category-filters">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Level Filter -->
+                <div class="md:col-span-3">
+                    <select id="level-filter" onchange="applyFilters()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <!-- Injected via JS -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Past Year & Source Filter Row -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+                <span id="source-filter-label" class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 mr-1">
+                    <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                    বিগত বছর ও সোর্স:
+                </span>
+                <div id="source-filters" class="flex flex-wrap gap-1.5">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Two-Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Sidebar: Problem List -->
+            <div class="lg:col-span-4 space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <h2 id="list-header" class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        সমস্যার তালিকা
+                    </h2>
+                    <span id="problem-count-badge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        0
+                    </span>
+                </div>
+
+                <div id="problem-list" class="space-y-2.5 max-h-[calc(100vh-240px)] overflow-y-auto pr-1">
+                    <!-- Problem Cards injected here -->
+                </div>
+            </div>
+
+            <!-- Right Panel: Active Problem Workspace -->
+            <div class="lg:col-span-8">
+                <div id="workspace-container" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
+                    <!-- Active Problem Details injected here -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium">
+            <i data-lucide="info" id="toast-icon" class="w-5 h-5 text-indigo-400 dark:text-indigo-600"></i>
+            <span id="toast-message">বার্তা</span>
+        </div>
+    </div>
+
+    <!-- Built-in Scientific Calculator Modal/Drawer -->
+    <div id="calculator-widget" class="fixed bottom-4 left-4 sm:left-auto sm:right-6 sm:bottom-6 z-40 hidden w-[340px] max-w-[calc(100vw-2rem)] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <!-- Calculator Header -->
+        <div class="px-4 py-3 bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2 text-sm font-semibold">
+                <i data-lucide="calculator" class="w-4 h-4 text-amber-400"></i>
+                <span id="calc-header-title">অলিম্পিয়াড ক্যালকুলেটর</span>
+            </div>
+            <button onclick="toggleCalculator()" class="p-1 rounded-lg hover:bg-slate-700 text-slate-300">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Display & History -->
+        <div class="p-4 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+            <div id="calc-history" class="text-right text-xs text-slate-400 h-4 overflow-hidden font-mono"></div>
+            <input type="text" id="calc-display" readonly value="0" class="w-full text-right text-2xl font-bold font-mono bg-transparent text-slate-900 dark:text-white focus:outline-none mt-1">
+        </div>
+
+        <!-- Scientific & Olympiad Keypad -->
+        <div class="p-3 grid grid-cols-5 gap-1.5 text-xs font-semibold">
+            <!-- Row 1: Olympiad Specials -->
+            <button onclick="calcFunc('gcd(')" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100">gcd</button>
+            <button onclick="calcInput('%')" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100">mod</button>
+            <button onclick="calcFunc('fact(')" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100">n!</button>
+            <button onclick="calcInput('^')" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100">x^y</button>
+            <button onclick="calcClear()" class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-200">AC</button>
+
+            <!-- Row 2: Trig & Logs -->
+            <button onclick="calcFunc('sin(')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">sin</button>
+            <button onclick="calcFunc('cos(')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">cos</button>
+            <button onclick="calcFunc('tan(')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">tan</button>
+            <button onclick="calcFunc('sqrt(')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">√</button>
+            <button onclick="calcBackspace()" class="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300">⌫</button>
+
+            <!-- Row 3 -->
+            <button onclick="calcFunc('log10(')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">log</button>
+            <button onclick="calcInput('7')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">7</button>
+            <button onclick="calcInput('8')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">8</button>
+            <button onclick="calcInput('9')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">9</button>
+            <button onclick="calcInput('/')" class="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-sm">÷</button>
+
+            <!-- Row 4 -->
+            <button onclick="calcInput('(')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">(</button>
+            <button onclick="calcInput('4')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">4</button>
+            <button onclick="calcInput('5')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">5</button>
+            <button onclick="calcInput('6')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">6</button>
+            <button onclick="calcInput('*')" class="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-sm">×</button>
+
+            <!-- Row 5 -->
+            <button onclick="calcInput(')')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">)</button>
+            <button onclick="calcInput('1')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">1</button>
+            <button onclick="calcInput('2')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">2</button>
+            <button onclick="calcInput('3')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">3</button>
+            <button onclick="calcInput('-')" class="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-sm">−</button>
+
+            <!-- Row 6 -->
+            <button onclick="calcInput(',')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">,</button>
+            <button onclick="calcInput('0')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">0</button>
+            <button onclick="calcInput('.')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">.</button>
+            <button onclick="calcEvaluate()" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">=</button>
+            <button onclick="calcInput('+')" class="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-sm">+</button>
+        </div>
+    </div>
+
+    <!-- Admin-Only Add New Problem Modal -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-8">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </div>
+                    <h3 id="modal-title" class="font-bold text-lg">অ্যাডমিন প্যানেল: নতুন ম্যাথ যোগ করুন</h3>
+                </div>
+                <button onclick="closeAddModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="add-problem-form" onsubmit="handleSaveProblem(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                
+                <!-- LaTeX Tip Banner -->
+                <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 text-xs text-indigo-800 dark:text-indigo-300 flex items-start gap-2.5">
+                    <i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <span id="latex-tip">গাণিতিক চিহ্ন লিখতে $ চিহ্ন ব্যবহার করুন। যেমন: $x^2 + y^2 = z^2$ অথবা $\frac{a}{b}$।</span>
+                </div>
+
+                <!-- Category, Level, Source & Answer Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label id="lbl-cat" class="block text-xs font-semibold uppercase text-slate-500 mb-1">ক্যাটাগরি</label>
+                        <select id="inp-category" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <option value="Number Theory">সংখ্যাতত্ত্ব (Number Theory)</option>
+                            <option value="Algebra">বীজগণিত (Algebra)</option>
+                            <option value="Geometry">জ্যামিতি (Geometry)</option>
+                            <option value="Combinatorics">কম্বিনেটরিক্স (Combinatorics)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="lbl-lvl" class="block text-xs font-semibold uppercase text-slate-500 mb-1">ক্যাটাগরি লেভেল</label>
+                        <select id="inp-level" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <option value="Junior">জুনিয়র (Junior)</option>
+                            <option value="Secondary">সেকেন্ডারি (Secondary)</option>
+                            <option value="Higher Secondary">হায়ার সেকেন্ডারি (Higher Secondary)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">সোর্স / সাল (Source)</label>
+                        <input type="text" id="inp-source" required placeholder="যেমন: BdMO 2024" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label id="lbl-ans" class="block text-xs font-semibold uppercase text-slate-500 mb-1">সঠিক উত্তর</label>
+                        <input type="text" id="inp-answer" required placeholder="যেমন: 42" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                </div>
+
+                <!-- Titles (BN & EN) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">শিরোনাম (বাংলা) *</label>
+                        <input type="text" id="inp-title-bn" required placeholder="যেমন: মৌলিক সংখ্যার ধাঁধা" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Title (English) *</label>
+                        <input type="text" id="inp-title-en" required placeholder="e.g., Prime Number Puzzle" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                </div>
+
+                <!-- Problem Statements (BN & EN) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">সমস্যা (বাংলা) *</label>
+                        <textarea id="inp-statement-bn" rows="3" required oninput="updateLivePreview()" placeholder="এমন সকল মৌলিক সংখ্যা $p$ নির্ণয় কর..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Problem Statement (English) *</label>
+                        <textarea id="inp-statement-en" rows="3" required oninput="updateLivePreview()" placeholder="Find all prime numbers $p$ such that..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- Live Math Preview Box -->
+                <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Live LaTeX Preview</div>
+                    <div id="live-math-preview" class="text-sm text-slate-700 dark:text-slate-200 min-h-[24px]">
+                        সমস্যা লিখলে এখানে গাণিতিক রূপ দেখা যাবে...
+                    </div>
+                </div>
+
+                <!-- Hints (BN & EN) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">হিন্ট ১ ও ২ (বাংলা)</label>
+                        <input type="text" id="inp-hint1-bn" placeholder="হিন্ট ১ (ঐচ্ছিক)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        <input type="text" id="inp-hint2-bn" placeholder="হিন্ট ২ (ঐচ্ছিক)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Hints 1 & 2 (English)</label>
+                        <input type="text" id="inp-hint1-en" placeholder="Hint 1 (Optional)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        <input type="text" id="inp-hint2-en" placeholder="Hint 2 (Optional)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                </div>
+
+                <!-- Full Solutions (BN & EN) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">পূর্ণাঙ্গ সমাধান (বাংলা) *</label>
+                        <textarea id="inp-solution-bn" rows="3" required placeholder="ধাপে ধাপে সমাধান লিখুন..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Full Solution (English) *</label>
+                        <textarea id="inp-solution-en" rows="3" required placeholder="Write step-by-step solution..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- Submit Actions -->
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <span id="btn-cancel">বাতিল</span>
+                    </button>
+                    <button type="submit" id="btn-save-submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm flex items-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span id="btn-save">সমস্যা সংরক্ষণ করুন</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // [ADMIN CONFIGURATION] আপনার নিজস্ব জিমেইল এখানে বসান (Put your Gmail here)
+        // শুধুমাত্র এই ইমেইল দিয়ে লগইন করলেই নতুন ম্যাথ যোগ করার বাটন দেখা যাবে।
+        // =========================================================================
+        const ADMIN_EMAIL = "your-admin-email@gmail.com";
+
+        // =========================================================================
+        // [HARDCODED PROBLEM BANK] কোডিংয়ের মাধ্যমে নতুন ম্যাথ যোগ করার জায়গা
+        // নতুন অঙ্ক যোগ করতে নিচের লিস্টের ভেতরে কমা (,) দিয়ে একটি নতুন অবজেক্ট পেস্ট করুন:
+        /*
+        {
+            id: "bdmo-2025-1",
+            source: "BdMO 2025", // যেমন: "BdMO 2024", "BdMO 2023", "IMO Shortlist", "Practice"
+            category: "Number Theory", // "Number Theory" | "Algebra" | "Geometry" | "Combinatorics"
+            level: "Junior", // "Junior" | "Secondary" | "Higher Secondary"
+            title: { bn: "বাংলা শিরোনাম", en: "English Title" },
+            statement: { bn: "বাংলা প্রশ্ন $x^2$", en: "English Question $x^2$" },
+            hints: { bn: ["হিন্ট ১", "হিন্ট ২"], en: ["Hint 1", "Hint 2"] },
+            answer: "10",
+            solution: { bn: "বাংলা সমাধান...", en: "English solution..." }
+        },
+        */
+        // =========================================================================
+        const PROBLEMS_DATA = [
+            {
+                id: "bdmo-2024-sec-nt",
+                source: "BdMO 2024",
+                category: "Number Theory",
+                level: "Secondary",
+                title: {
+                    bn: "মৌলিক সংখ্যার বর্গ ও ২ (BdMO আঞ্চলিক)",
+                    en: "Prime Square Plus Two (BdMO Regional)"
+                },
+                statement: {
+                    bn: "এমন সকল মৌলিক সংখ্যা $p$ নির্ণয় কর যেন $p^2 + 2$ সংখ্যাটিও একটি মৌলিক সংখ্যা হয়। উত্তর হিসেবে এমন কয়টি মৌলিক সংখ্যা পাওয়া যাবে তা লেখ।",
+                    en: "Find all prime numbers $p$ such that $p^2 + 2$ is also a prime number. Enter the total count of such prime numbers as your answer."
+                },
+                hints: {
+                    bn: [
+                        "ছোট মৌলিক সংখ্যাগুলো যেমন $p = 2, 3, 5$ বসিয়ে পরীক্ষা করে দেখো।",
+                        "$3$-এর চেয়ে বড় যেকোনো মৌলিক সংখ্যা $p$-কে $3k + 1$ অথবা $3k + 2$ আকারে লেখা যায়। এবার $p^2 + 2$-কে $3$ দিয়ে ভাগ করলে ভাগশেষ কত থাকে?"
+                    ],
+                    en: [
+                        "Test small primes like $p = 2, 3, 5$ first.",
+                        "Any prime $p > 3$ can be written as $3k \pm 1$. Check the remainder when $p^2 + 2$ is divided by $3$."
+                    ]
+                },
+                answer: "1",
+                solution: {
+                    bn: "১. যদি $p = 2$ হয়, তবে $p^2 + 2 = 2^2 + 2 = 6$, যা মৌলিক নয়।\n২. যদি $p = 3$ হয়, তবে $p^2 + 2 = 3^2 + 2 = 11$, যা একটি মৌলিক সংখ্যা।\n৩. যদি $p > 3$ হয়, তবে $p$ সংখ্যাটি $3$ দ্বারা বিভাজ্য নয়। তাই $p \equiv \pm 1 \pmod 3$, যার অর্থ $p^2 \equiv 1 \pmod 3$। ফলে $p^2 + 2 \equiv 1 + 2 \equiv 0 \pmod 3$। যেহেতু $p^2 + 2 > 3$ এবং এটি $3$ দ্বারা বিভাজ্য, তাই এটি কখনোই মৌলিক হতে পারে না।\nসুতরাং, একমাত্র সমাধান হলো $p = 3$ (মোট ১টি)।" ,
+                    en: "1. If $p = 2$, then $p^2 + 2 = 6$, which is composite.\n2. If $p = 3$, then $p^2 + 2 = 11$, which is prime.\n3. For any prime $p > 3$, $p$ is not divisible by $3$, so $p \equiv \pm 1 \pmod 3 \implies p^2 \equiv 1 \pmod 3$. Thus, $p^2 + 2 \equiv 3 \equiv 0 \pmod 3$. Since $p^2 + 2 > 3$, it is divisible by $3$ and hence composite.\nTherefore, $p = 3$ is the only solution (total 1 prime)."
+                }
+            },
+            {
+                id: "bdmo-2024-hs-alg",
+                source: "BdMO 2024",
+                category: "Algebra",
+                level: "Higher Secondary",
+                title: {
+                    bn: "প্রতিসম ঘন সমীকরণের মান (BdMO জাতীয়)",
+                    en: "Symmetric Cubic Relation (BdMO National)"
+                },
+                statement: {
+                    bn: "যদি বাস্তব সংখ্যা $x$ এবং $y$ এর জন্য $x + y = 5$ এবং $xy = 3$ হয়, তবে $x^3 + y^3$ এর মান কত?",
+                    en: "If real numbers $x$ and $y$ satisfy $x + y = 5$ and $xy = 3$, what is the value of $x^3 + y^3$?"
+                },
+                hints: {
+                    bn: [
+                        "$a^3 + b^3 = (a + b)^3 - 3ab(a + b)$ সূত্রটি ব্যবহার করার চেষ্টা কর।",
+                        "সূত্রে সরাসরি $x + y = 5$ এবং $xy = 3$ বসিয়ে দাও।"
+                    ],
+                    en: [
+                        "Recall the algebraic identity $x^3 + y^3 = (x + y)^3 - 3xy(x + y)$.",
+                        "Substitute $x + y = 5$ and $xy = 3$ directly into the identity."
+                    ]
+                },
+                answer: "80",
+                solution: {
+                    bn: "আমরা জানি,\n$$x^3 + y^3 = (x + y)^3 - 3xy(x + y)$$\nপ্রদত্ত মানগুলো বসিয়ে পাই:\n$$x^3 + y^3 = 5^3 - 3(3)(5) = 125 - 45 = 80$$",
+                    en: "Using the standard cubic identity:\n$$x^3 + y^3 = (x + y)^3 - 3xy(x + y)$$\nSubstituting the given values:\n$$x^3 + y^3 = 5^3 - 3(3)(5) = 125 - 45 = 80$$"
+                }
+            },
+            {
+                id: "bdmo-2023-jr-geo",
+                source: "BdMO 2023",
+                category: "Geometry",
+                level: "Junior",
+                title: {
+                    bn: "ত্রিভুজের কোণের অনুপাত (BdMO বাছাই)",
+                    en: "Ratio of Triangle Angles (BdMO Selection)"
+                },
+                statement: {
+                    bn: "একটি ত্রিভুজের তিনটি কোণের অনুপাত $2 : 3 : 5$ হলে, ত্রিভুজটির বৃহত্তম কোণের মান কত ডিগ্রি? (শুধু সংখ্যাটি লেখ)",
+                    en: "The interior angles of a triangle are in the ratio $2 : 3 : 5$. What is the measure of the largest angle in degrees? (Enter the number only)"
+                },
+                hints: {
+                    bn: [
+                        "ধরে নাও কোণ তিনটি যথাক্রমে $2x, 3x$ এবং $5x$।",
+                        "ত্রিভুজের তিন কোণের সমষ্টি $180^\circ$।"
+                    ],
+                    en: [
+                        "Let the three angles be $2x, 3x,$ and $5x$.",
+                        "The sum of interior angles in any Euclidean triangle is $180^\circ$."
+                    ]
+                },
+                answer: "90",
+                solution: {
+                    bn: "মনে করি ত্রিভুজের কোণ তিনটি $2x, 3x$ এবং $5x$।\nপ্রশ্নমতে,\n$$2x + 3x + 5x = 180^\circ$$\n$$10x = 180^\circ \implies x = 18^\circ$$\nঅতএব, বৃহত্তম কোণটি হলো $5x = 5 \times 18^\circ = 90^\circ$।",
+                    en: "Let the angles be $2x, 3x,$ and $5x$.\nSince the sum of angles in a triangle is $180^\circ$:\n$$2x + 3x + 5x = 180^\circ$$\n$$10x = 180^\circ \implies x = 18^\circ$$\nThus, the largest angle is $5x = 5 \times 18^\circ = 90^\circ$."
+                }
+            },
+            {
+                id: "bdmo-2023-sec-comb",
+                source: "BdMO 2023",
+                category: "Combinatorics",
+                level: "Secondary",
+                title: {
+                    bn: "গণিত ক্যাম্পে করমর্দন",
+                    en: "Handshakes at Math Camp"
+                },
+                statement: {
+                    bn: "গণিত ক্যাম্পে উপস্থিত ১২ জন শিক্ষার্থীর প্রত্যেকে প্রত্যেকের সাথে ঠিক একবার করে করমর্দন (Handshake) করল। সেখানে মোট কতটি করমর্দন হয়েছিল?",
+                    en: "At a math camp, each of the 12 students shook hands with every other student exactly once. How many handshakes took place in total?"
+                },
+                hints: {
+                    bn: [
+                        "প্রতিটি করমর্দনের জন্য ২ জন শিক্ষার্থী প্রয়োজন হয়।",
+                        "১২ জন থেকে ২ জন বাছাই করার উপায় $\binom{12}{2} = \frac{12 \times 11}{2}$।"
+                    ],
+                    en: [
+                        "Each handshake involves a unique pair of 2 students.",
+                        "Calculate the number of ways to choose 2 people out of 12: $\binom{12}{2} = \frac{12 \times 11}{2}$."
+                    ]
+                },
+                answer: "66",
+                solution: {
+                    bn: "১২ জন শিক্ষার্থীর প্রত্যেকে বাকি ১১ জনের সাথে করমর্দন করলে মোট হিসাব দাঁড়ায় $12 \times 11 = 132$। কিন্তু প্রতিটি করমর্দন দুইবার করে গণনা করা হয়েছে (A ও B এর করমর্দন এবং B ও A এর করমর্দন একই)।\nতাই মোট করমর্দনের সংখ্যা = $\frac{12 \times 11}{2} = 66$।",
+                    en: "Each of the 12 students shakes hands with 11 others, giving $12 \times 11 = 132$ directed handshakes. Since each handshake is counted twice, we divide by 2:\n$$\text{Total Handshakes} = \frac{12 \times 11}{2} = 66$$"
+                }
+            },
+            {
+                id: "imo-sl-alg-1",
+                source: "IMO Shortlist",
+                category: "Algebra",
+                level: "Higher Secondary",
+                title: {
+                    bn: "পূর্ণবর্গ রাশির ন্যূনতম মান",
+                    en: "Minimum Value of Quadratic Sum"
+                },
+                statement: {
+                    bn: "সকল বাস্তব সংখ্যা $x$ এর জন্য $f(x) = x^2 - 6x + 13$ রাশিটির সর্বনিম্ন মান কত?",
+                    en: "What is the minimum possible value of the expression $f(x) = x^2 - 6x + 13$ over all real numbers $x$?"
+                },
+                hints: {
+                    bn: [
+                        "রাশিটিকে $(x - a)^2 + b$ আকারে পূর্ণবর্গ করার চেষ্টা কর।",
+                        "$x^2 - 6x + 9 = (x - 3)^2$ এবং যেকোনো বাস্তব সংখ্যার বর্গ $\ge 0$।"
+                    ],
+                    en: [
+                        "Complete the square to rewrite $f(x)$ in the form $(x - a)^2 + b$.",
+                        "Notice $x^2 - 6x + 9 = (x - 3)^2 \ge 0$ for all real $x$."
+                    ]
+                },
+                answer: "4",
+                solution: {
+                    bn: "প্রদত্ত রাশিটিকে পূর্ণবর্গ আকারে সাজিয়ে পাই:\n$$f(x) = x^2 - 6x + 9 + 4 = (x - 3)^2 + 4$$\nযেহেতু যেকোনো বাস্তব সংখ্যা $x$ এর জন্য $(x - 3)^2 \ge 0$, তাই $x = 3$ হলে $f(x)$ এর সর্বনিম্ন মান হবে $0 + 4 = 4$।",
+                    en: "Completing the square gives:\n$$f(x) = (x^2 - 6x + 9) + 4 = (x - 3)^2 + 4$$\nSince $(x - 3)^2 \ge 0$ for all real $x$, the minimum value occurs at $x = 3$, yielding $f(3) = 4$."
+                }
+            },
+            {
+                id: "practice-jr-nt-1",
+                source: "Practice",
+                category: "Number Theory",
+                level: "Junior",
+                title: {
+                    bn: "শেষ অঙ্ক নির্ণয় (একক স্থানীয় অঙ্ক)",
+                    en: "Finding the Last Digit"
+                },
+                statement: {
+                    bn: "$7^{2026}$ সংখ্যাটির একক স্থানীয় অঙ্ক (Last digit) কত?",
+                    en: "What is the units (last) digit of $7^{2026}$?"
+                },
+                hints: {
+                    bn: [
+                        "$7^1, 7^2, 7^3, 7^4, 7^5$ এর শেষ অঙ্কগুলোর প্যাটার্ন লক্ষ্য কর।",
+                        "শেষ অঙ্কগুলো প্রতি ৪ ঘাত পরপর পুনরাবৃত্তি হয়: $7, 9, 3, 1$।"
+                    ],
+                    en: [
+                        "Look at the pattern of the last digits of $7^1, 7^2, 7^3, 7^4, 7^5$.",
+                        "The units digits repeat in a cycle of length 4: $7, 9, 3, 1$."
+                    ]
+                },
+                answer: "9",
+                solution: {
+                    bn: "$7$ এর ঘাতগুলোর একক স্থানীয় অঙ্কগুলো হলো:\n$7^1 \to 7$\n$7^2 \to 9$\n$7^3 \to 3$\n$7^4 \to 1$\n$7^5 \to 7$ (পুনরাবৃত্তি শুরু)\nএখন $2026$-কে $4$ দিয়ে ভাগ করলে ভাগশেষ থাকে $2$ ($2026 = 4 \times 506 + 2$)।\nসুতরাং $7^{2026}$ এর একক স্থানীয় অঙ্ক $7^2$ এর একক স্থানীয় অঙ্কের সমান, অর্থাৎ $9$।",
+                    en: "The units digits of powers of $7$ cycle every $4$ steps:\n$7^1 \equiv 7, \; 7^2 \equiv 9, \; 7^3 \equiv 3, \; 7^4 \equiv 1 \pmod{10}$.\nDividing the exponent $2026$ by $4$ gives $2026 = 4 \times 506 + 2$, leaving a remainder of $2$.\nTherefore, the last digit is the same as $7^2$, which is $9$."
+                }
+            }
+        ];
+
+        // ==========================================
+        // 2. BILINGUAL UI DICTIONARY
+        // ==========================================
+        const UI_TEXT = {
+            bn: {
+                appTitle: "গণিত অলিম্পিয়াড",
+                appSubtitle: "সমস্যা সমাধান ও অনুশীলন প্ল্যাটফর্ম",
+                solvedCounter: "সমাধান:",
+                calcLabel: "ক্যালকুলেটর",
+                calcTitle: "অলিম্পিয়াড ক্যালকুলেটর",
+                addProblemBtn: "+ নতুন ম্যাথ",
+                signInText: "Sign in",
+                signOutText: "লগআউট",
+                adminBadge: "অ্যাডমিন",
+                langToggle: "English",
+                searchPlaceholder: "সমস্যা বা সাল খুঁজুন (যেমন: BdMO 2024)...",
+                sourceFilterLabel: "বিগত বছর ও সোর্স:",
+                allSources: "সকল সাল/সোর্স",
+                listHeader: "সমস্যার তালিকা",
+                categories: {
+                    "All": "সবগুলো",
+                    "Number Theory": "সংখ্যাতত্ত্ব",
+                    "Algebra": "বীজগণিত",
+                    "Geometry": "জ্যামিতি",
+                    "Combinatorics": "কম্বিনেটরিক্স"
+                },
+                levels: {
+                    "All": "সকল ক্যাটাগরি লেভেল",
+                    "Junior": "জুনিয়র (৬ষ্ঠ - ৮ম)",
+                    "Secondary": "সেকেন্ডারি (৯ম - ১০ম)",
+                    "Higher Secondary": "হায়ার সেকেন্ডারি (১১শ - ১২শ)"
+                },
+                solvedBadge: "সমাধানকৃত",
+                hintBtn1: "হিন্ট ১ দেখুন",
+                hintBtn2: "হিন্ট ২ দেখুন",
+                yourAnswerLabel: "আপনার উত্তর জমা দিন:",
+                answerPlaceholder: "উত্তর লিখুন...",
+                submitAnswerBtn: "যাচাই করুন",
+                showSolutionBtn: "পূর্ণাঙ্গ সমাধান দেখুন",
+                hideSolutionBtn: "সমাধান লুকান",
+                solutionHeader: "ধাপে ধাপে সমাধান",
+                correctMsg: "অভিনন্দন! আপনার উত্তরটি সঠিক হয়েছে। 🎉",
+                wrongMsg: "উত্তরটি সঠিক হয়নি। হিন্টগুলো দেখে আবার চেষ্টা করুন!",
+                emptyInputMsg: "দয়া করে আগে একটি উত্তর লিখুন।",
+                modalTitle: "অ্যাডমিন প্যানেল: নতুন ম্যাথ যোগ করুন",
+                latexTip: "গাণিতিক চিহ্ন লিখতে $ চিহ্ন ব্যবহার করুন। যেমন: $x^2 + y^2 = z^2$ অথবা $\\frac{a}{b}$।",
+                cancelBtn: "বাতিল",
+                saveBtn: "সমস্যা সংরক্ষণ করুন",
+                savingBtn: "সংরক্ষণ হচ্ছে...",
+                savedSuccess: "নতুন সমস্যা সফলভাবে ডাটাবেসে যোগ হয়েছে!",
+                noProblemsFound: "কোনো সমস্যা পাওয়া যায়নি।",
+                signInSuccess: "সফলভাবে গুগল অ্যাকাউন্টে লগইন হয়েছে!",
+                signInError: "গুগল সাইন-ইন সম্পন্ন করা যায়নি। দয়া করে পপ-আপ অনুমতি দিন।"
+            },
+            en: {
+                appTitle: "Math Olympiad Prep",
+                appSubtitle: "Problem Solving & Practice Hub",
+                solvedCounter: "Solved:",
+                calcLabel: "Calculator",
+                calcTitle: "Olympiad Calculator",
+                addProblemBtn: "+ Add Math",
+                signInText: "Sign in",
+                signOutText: "Sign out",
+                adminBadge: "Admin",
+                langToggle: "বাংলা",
+                searchPlaceholder: "Search problems or year (e.g., BdMO 2024)...",
+                sourceFilterLabel: "Past Years & Source:",
+                allSources: "All Years/Sources",
+                listHeader: "Problem Set",
+                categories: {
+                    "All": "All",
+                    "Number Theory": "Number Theory",
+                    "Algebra": "Algebra",
+                    "Geometry": "Geometry",
+                    "Combinatorics": "Combinatorics"
+                },
+                levels: {
+                    "All": "All Levels",
+                    "Junior": "Junior (Grade 6-8)",
+                    "Secondary": "Secondary (Grade 9-10)",
+                    "Higher Secondary": "Higher Secondary (Grade 11-12)"
+                },
+                solvedBadge: "Solved",
+                hintBtn1: "Show Hint 1",
+                hintBtn2: "Show Hint 2",
+                yourAnswerLabel: "Submit Your Answer:",
+                answerPlaceholder: "Enter answer...",
+                submitAnswerBtn: "Check Answer",
+                showSolutionBtn: "Show Full Solution",
+                hideSolutionBtn: "Hide Solution",
+                solutionHeader: "Step-by-Step Solution",
+                correctMsg: "Congratulations! Your answer is correct. 🎉",
+                wrongMsg: "Incorrect answer. Check the hints and try again!",
+                emptyInputMsg: "Please enter an answer first.",
+                modalTitle: "Admin Panel: Add New Math Problem",
+                latexTip: "Use $ signs for LaTeX math formatting. Example: $x^2 + y^2 = z^2$ or $\\frac{a}{b}$.",
+                cancelBtn: "Cancel",
+                saveBtn: "Save Problem",
+                savingBtn: "Saving...",
+                savedSuccess: "New problem saved to database!",
+                noProblemsFound: "No problems match your filters.",
+                signInSuccess: "Signed in with Google successfully!",
+                signInError: "Google Sign-In failed. Please allow popups or check Firebase Auth settings."
+            }
+        };
+
+        // ==========================================
+        // 3. APPLICATION STATE
+        // ==========================================
+        let currentLang = 'bn';
+        let allProblems = [...PROBLEMS_DATA];
+        let filteredProblems = [...PROBLEMS_DATA];
+        let activeProblemId = PROBLEMS_DATA[0].id;
+        let selectedCategory = 'All';
+        let selectedLevel = 'All';
+        let selectedSource = 'All';
+        let solvedIds = new Set();
+        let workspaceState = {};
+
+        // Firebase References
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'math-olympiad-prep';
+
+        // ==========================================
+        // 4. FIREBASE INITIALIZATION & GOOGLE AUTH
+        // ==========================================
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    console.warn("Firebase config not found; running with hardcoded PROBLEMS_DATA.");
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Monitor Auth State (Google Sign-In or Anonymous)
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    updateAuthUI();
+
+                    if (user) {
+                        // Listen to user's personal solved progress
+                        const progressRef = collection(db, 'artifacts', appId, 'users', user.uid, 'solved_problems');
+                        onSnapshot(progressRef, (snapshot) => {
+                            solvedIds.clear();
+                            snapshot.forEach((docSnap) => solvedIds.add(docSnap.id));
+                            updateSolvedCounter();
+                            renderProblemList();
+                            renderWorkspace();
+                        }, (error) => console.error("Progress read error:", error));
+                    }
+                });
+
+                // Initial silent auth if no user signed in yet
+                if (!auth.currentUser) {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                }
+
+                // Listen to cloud problems added by Admin
+                const problemsRef = collection(db, 'artifacts', appId, 'public', 'data', 'olympiad_problems');
+                onSnapshot(problemsRef, (snapshot) => {
+                    const cloudProblems = [];
+                    snapshot.forEach((docSnap) => {
+                        cloudProblems.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    cloudProblems.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    
+                    allProblems = [...cloudProblems, ...PROBLEMS_DATA];
+                    renderSourcePills();
+                    applyFilters();
+                }, (error) => {
+                    console.error("Firestore read error:", error);
+                });
+
+            } catch (err) {
+                console.error("Firebase init failed:", err);
+            }
+        }
+
+        window.signInWithGoogle = async function() {
+            if (!auth) {
+                showToast("Firebase Auth is not configured in this environment.");
+                return;
+            }
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+                showToast(UI_TEXT[currentLang].signInSuccess);
+            } catch (error) {
+                console.error("Google Sign-In Error:", error);
+                showToast(UI_TEXT[currentLang].signInError);
+            }
+        };
+
+        window.signOutUser = async function() {
+            if (!auth) return;
+            try {
+                await signOut(auth);
+                solvedIds.clear();
+                updateSolvedCounter();
+                await signInAnonymously(auth);
+            } catch (error) {
+                console.error("Sign out error:", error);
+            }
+        };
+
+        function updateAuthUI() {
+            const authContainer = document.getElementById('auth-container');
+            const adminBtn = document.getElementById('admin-add-btn');
+            const t = UI_TEXT[currentLang];
+
+            const isGoogleUser = currentUser && !currentUser.isAnonymous && currentUser.email;
+            const isAdmin = isGoogleUser && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+            // Show Admin "+ Add Math" button ONLY if logged-in email matches ADMIN_EMAIL
+            if (isAdmin) {
+                adminBtn.classList.remove('hidden');
+                adminBtn.classList.add('flex');
+            } else {
+                adminBtn.classList.add('hidden');
+                adminBtn.classList.remove('flex');
+            }
+
+            if (isGoogleUser) {
+                const avatar = currentUser.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.displayName || 'User')}&background=4f46e5&color=fff`;
+                const name = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'User';
+                authContainer.innerHTML = `
+                    <div class="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <img src="${avatar}" alt="${name}" class="w-6 h-6 rounded-full object-cover">
+                        <span class="text-xs font-semibold hidden sm:inline">${name}</span>
+                        ${isAdmin ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-600 text-white font-bold">${t.adminBadge}</span>` : ''}
+                        <button onclick="signOutUser()" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500" title="${t.signOutText}">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                authContainer.innerHTML = `
+                    <button onclick="signInWithGoogle()" id="google-signin-btn" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold shadow-sm transition-all active:scale-95">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                        <span id="btn-signin-text">${t.signInText}</span>
+                    </button>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 5. SCIENTIFIC CALCULATOR ENGINE
+        // ==========================================
+        window.toggleCalculator = function() {
+            const widget = document.getElementById('calculator-widget');
+            widget.classList.toggle('hidden');
+        };
+
+        window.calcInput = function(val) {
+            const disp = document.getElementById('calc-display');
+            if (disp.value === '0' && !['.', '%', '^', '/', '*', '+', '-'].includes(val)) {
+                disp.value = val;
+            } else {
+                disp.value += val;
+            }
+        };
+
+        window.calcFunc = function(fn) {
+            const disp = document.getElementById('calc-display');
+            if (disp.value === '0') {
+                disp.value = fn;
+            } else {
+                disp.value += fn;
+            }
+        };
+
+        window.calcClear = function() {
+            document.getElementById('calc-display').value = '0';
+            document.getElementById('calc-history').textContent = '';
+        };
+
+        window.calcBackspace = function() {
+            const disp = document.getElementById('calc-display');
+            disp.value = disp.value.length > 1 ? disp.value.slice(0, -1) : '0';
+        };
+
+        // Helper math functions exposed for safe evaluation
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b) { [a, b] = [b, a % b]; }
+            return a;
+        }
+
+        function fact(n) {
+            n = Math.round(n);
+            if (n < 0 || n > 170) return NaN;
+            let res = 1;
+            for (let i = 2; i <= n; i++) res *= i;
+            return res;
+        }
+
+        window.calcEvaluate = function() {
+            const disp = document.getElementById('calc-display');
+            const hist = document.getElementById('calc-history');
+            const rawExpr = disp.value;
+            try {
+                // Convert user-friendly symbols to JS Math equivalents
+                let expr = rawExpr
+                    .replace(/\^/g, '**')
+                    .replace(/sin\(/g, 'Math.sin(')
+                    .replace(/cos\(/g, 'Math.cos(')
+                    .replace(/tan\(/g, 'Math.tan(')
+                    .replace(/sqrt\(/g, 'Math.sqrt(')
+                    .replace(/log10\(/g, 'Math.log10(');
+
+                // Safe function evaluation with gcd & fact in scope
+                const evaluator = new Function('gcd', 'fact', `return (${expr});`);
+                const result = evaluator(gcd, fact);
+
+                if (result === undefined || Number.isNaN(result)) {
+                    throw new Error("Invalid");
+                }
+                hist.textContent = `${rawExpr} =`;
+                disp.value = Number.isInteger(result) ? String(result) : String(Number(result.toFixed(8)));
+            } catch (e) {
+                hist.textContent = rawExpr;
+                disp.value = 'Error';
+                setTimeout(() => { disp.value = '0'; }, 1200);
+            }
+        };
+
+        // ==========================================
+        // 6. RENDERING & UI LOGIC
+        // ==========================================
+        function renderMath(element) {
+            if (window.renderMathInElement && element) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function updateStaticLabels() {
+            const t = UI_TEXT[currentLang];
+            document.getElementById('app-title').textContent = t.appTitle;
+            document.getElementById('app-subtitle').textContent = t.appSubtitle;
+            document.getElementById('solved-counter-label').textContent = t.solvedCounter;
+            document.getElementById('btn-calc-label').textContent = t.calcLabel;
+            document.getElementById('calc-header-title').textContent = t.calcTitle;
+            document.getElementById('btn-add-problem').textContent = t.addProblemBtn;
+            document.getElementById('lang-toggle-text').textContent = t.langToggle;
+            document.getElementById('search-input').placeholder = t.searchPlaceholder;
+            document.getElementById('list-header').textContent = t.listHeader;
+            document.getElementById('modal-title').textContent = t.modalTitle;
+            document.getElementById('latex-tip').textContent = t.latexTip;
+            document.getElementById('btn-cancel').textContent = t.cancelBtn;
+            document.getElementById('btn-save').textContent = t.saveBtn;
+            document.getElementById('source-filter-label').innerHTML = `<i data-lucide="history" class="w-3.5 h-3.5"></i> ${t.sourceFilterLabel}`;
+
+            renderCategoryPills();
+            renderLevelDropdown();
+            renderSourcePills();
+            updateSolvedCounter();
+            updateAuthUI();
+        }
+
+        function renderCategoryPills() {
+            const container = document.getElementById('category-filters');
+            const cats = ["All", "Number Theory", "Algebra", "Geometry", "Combinatorics"];
+            const labels = UI_TEXT[currentLang].categories;
+
+            container.innerHTML = cats.map(cat => {
+                const isActive = selectedCategory === cat;
+                const activeClasses = isActive
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+                return `
+                    <button onclick="selectCategory('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${activeClasses}">
+                        ${labels[cat]}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderSourcePills() {
+            const container = document.getElementById('source-filters');
+            const t = UI_TEXT[currentLang];
+            // Extract unique sources dynamically from problems
+            const dynamicSources = Array.from(new Set(allProblems.map(p => p.source).filter(Boolean)));
+            const sources = ["All", ...dynamicSources];
+
+            container.innerHTML = sources.map(src => {
+                const isActive = selectedSource === src;
+                const activeClasses = isActive
+                    ? 'bg-slate-800 text-white dark:bg-indigo-500 dark:text-white'
+                    : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+                return `
+                    <button onclick="selectSource('${src}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${activeClasses}">
+                        ${src === 'All' ? t.allSources : src}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderLevelDropdown() {
+            const select = document.getElementById('level-filter');
+            const levels = ["All", "Junior", "Secondary", "Higher Secondary"];
+            const labels = UI_TEXT[currentLang].levels;
+
+            select.innerHTML = levels.map(lvl => `
+                <option value="${lvl}" ${selectedLevel === lvl ? 'selected' : ''}>${labels[lvl]}</option>
+            `).join('');
+        }
+
+        function updateSolvedCounter() {
+            document.getElementById('solved-count').textContent = `${solvedIds.size}/${allProblems.length}`;
+        }
+
+        window.applyFilters = function() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            selectedLevel = document.getElementById('level-filter').value;
+
+            filteredProblems = allProblems.filter(prob => {
+                const matchCat = selectedCategory === 'All' || prob.category === selectedCategory;
+                const matchLvl = selectedLevel === 'All' || prob.level === selectedLevel;
+                const matchSrc = selectedSource === 'All' || prob.source === selectedSource;
+                const titleText = `${prob.title.bn} ${prob.title.en} ${prob.source || ''}`.toLowerCase();
+                const stmtText = `${prob.statement.bn} ${prob.statement.en}`.toLowerCase();
+                const matchSearch = !query || titleText.includes(query) || stmtText.includes(query);
+                return matchCat && matchLvl && matchSrc && matchSearch;
+            });
+
+            document.getElementById('problem-count-badge').textContent = filteredProblems.length;
+
+            if (filteredProblems.length > 0 && !filteredProblems.some(p => p.id === activeProblemId)) {
+                activeProblemId = filteredProblems[0].id;
+            }
+
+            renderProblemList();
+            renderWorkspace();
+        };
+
+        window.selectCategory = function(cat) {
+            selectedCategory = cat;
+            renderCategoryPills();
+            applyFilters();
+        };
+
+        window.selectSource = function(src) {
+            selectedSource = src;
+            renderSourcePills();
+            applyFilters();
+        };
+
+        window.selectProblem = function(id) {
+            activeProblemId = id;
+            renderProblemList();
+            renderWorkspace();
+        };
+
+        function getCategoryBadgeColor(cat) {
+            switch (cat) {
+                case 'Number Theory': return 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300';
+                case 'Algebra': return 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300';
+                case 'Geometry': return 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300';
+                case 'Combinatorics': return 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
+                default: return 'bg-slate-100 text-slate-700';
+            }
+        }
+
+        function renderProblemList() {
+            const container = document.getElementById('problem-list');
+            const t = UI_TEXT[currentLang];
+
+            if (filteredProblems.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-500">
+                        ${t.noProblemsFound}
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredProblems.map((prob, index) => {
+                const isSelected = prob.id === activeProblemId;
+                const isSolved = solvedIds.has(prob.id);
+                const title = prob.title[currentLang] || prob.title.en || prob.title.bn;
+                const catLabel = t.categories[prob.category] || prob.category;
+
+                return `
+                    <div onclick="selectProblem('${prob.id}')" class="cursor-pointer p-4 rounded-2xl border transition-all ${
+                        isSelected 
+                        ? 'bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-500 shadow-sm' 
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-slate-700'
+                    }">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${getCategoryBadgeColor(prob.category)}">
+                                    ${catLabel}
+                                </span>
+                                ${prob.source ? `
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                        ${prob.source}
+                                    </span>
+                                ` : ''}
+                            </div>
+                            ${isSolved ? `
+                                <span class="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                    ${t.solvedBadge}
+                                </span>
+                            ` : ''}
+                        </div>
+                        <h3 class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white line-clamp-1">
+                            ${index + 1}. ${title}
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            ${prob.level}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderWorkspace() {
+            const container = document.getElementById('workspace-container');
+            const t = UI_TEXT[currentLang];
+            const prob = filteredProblems.find(p => p.id === activeProblemId);
+
+            if (!prob) {
+                container.innerHTML = `<div class="py-16 text-center text-slate-400">${t.noProblemsFound}</div>`;
+                return;
+            }
+
+            if (!workspaceState[prob.id]) {
+                workspaceState[prob.id] = {
+                    showHint1: false,
+                    showHint2: false,
+                    showSolution: false,
+                    userAnswer: '',
+                    feedback: null
+                };
+            }
+
+            const state = workspaceState[prob.id];
+            const isSolved = solvedIds.has(prob.id);
+            const title = prob.title[currentLang] || prob.title.en;
+            const statement = prob.statement[currentLang] || prob.statement.en;
+            const hints = prob.hints?.[currentLang] || prob.hints?.en || [];
+            const solution = prob.solution[currentLang] || prob.solution.en;
+            const catLabel = t.categories[prob.category] || prob.category;
+
+            container.innerHTML = `
+                <!-- Header Metadata -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold px-3 py-1 rounded-full ${getCategoryBadgeColor(prob.category)}">
+                            ${catLabel}
+                        </span>
+                        <span class="text-xs font-medium px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            ${prob.level}
+                        </span>
+                        ${prob.source ? `
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60">
+                                ${prob.source}
+                            </span>
+                        ` : ''}
+                    </div>
+                    ${isSolved ? `
+                        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                            ${t.solvedBadge}
+                        </div>
+                    ` : ''}
+                </div>
+
+                <!-- Problem Title & Statement -->
+                <div class="py-6">
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-4">
+                        ${title}
+                    </h2>
+                    <div class="text-base sm:text-lg leading-relaxed text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                        ${statement.replace(/\n/g, '<br>')}
+                    </div>
+                </div>
+
+                <!-- Progressive Hints Section -->
+                ${(hints[0] || hints[1]) ? `
+                    <div class="mb-6 space-y-3">
+                        <div class="flex flex-wrap gap-2">
+                            ${hints[0] ? `
+                                <button onclick="toggleHint('${prob.id}', 1)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition-colors">
+                                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                    ${t.hintBtn1}
+                                </button>
+                            ` : ''}
+                            ${hints[1] ? `
+                                <button onclick="toggleHint('${prob.id}', 2)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition-colors">
+                                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                    ${t.hintBtn2}
+                                </button>
+                            ` : ''}
+                        </div>
+
+                        ${state.showHint1 && hints[0] ? `
+                            <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50 text-sm text-slate-700 dark:text-slate-300">
+                                <strong class="text-amber-700 dark:text-amber-400">Hint 1:</strong> ${hints[0]}
+                            </div>
+                        ` : ''}
+
+                        ${state.showHint2 && hints[1] ? `
+                            <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50 text-sm text-slate-700 dark:text-slate-300">
+                                <strong class="text-amber-700 dark:text-amber-400">Hint 2:</strong> ${hints[1]}
+                            </div>
+                        ` : ''}
+                    </div>
+                ` : ''}
+
+                <!-- Answer Submission Box -->
+                <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 mb-6">
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2.5">
+                        ${t.yourAnswerLabel}
+                    </label>
+                    <form onsubmit="checkAnswer(event, '${prob.id}')" class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="answer-input-${prob.id}" value="${state.userAnswer}" oninput="workspaceState['${prob.id}'].userAnswer = this.value" placeholder="${t.answerPlaceholder}" class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all active:scale-95">
+                            ${t.submitAnswerBtn}
+                        </button>
+                    </form>
+
+                    ${state.feedback === 'correct' ? `
+                        <div class="mt-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-sm font-medium flex items-center gap-2">
+                            <i data-lucide="check-circle" class="w-5 h-5 shrink-0"></i>
+                            <span>${t.correctMsg}</span>
+                        </div>
+                    ` : ''}
+
+                    ${state.feedback === 'wrong' ? `
+                        <div class="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-medium flex items-center gap-2">
+                            <i data-lucide="x-circle" class="w-5 h-5 shrink-0"></i>
+                            <span>${t.wrongMsg}</span>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <!-- Full Solution Toggle -->
+                <div>
+                    <button onclick="toggleSolution('${prob.id}')" class="flex items-center gap-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                        <i data-lucide="${state.showSolution ? 'eye-off' : 'book-open'}" class="w-4 h-4"></i>
+                        ${state.showSolution ? t.hideSolutionBtn : t.showSolutionBtn}
+                    </button>
+
+                    ${state.showSolution ? `
+                        <div class="mt-4 p-5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50">
+                            <h4 class="text-sm font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-3">
+                                ${t.solutionHeader}
+                            </h4>
+                            <div class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200 space-y-2">
+                                ${solution.replace(/\n/g, '<br>')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            lucide.createIcons();
+            renderMath(container);
+        }
+
+        // ==========================================
+        // 6. INTERACTIVE HANDLERS
+        // ==========================================
+        window.toggleHint = function(probId, hintNum) {
+            if (hintNum === 1) workspaceState[probId].showHint1 = !workspaceState[probId].showHint1;
+            if (hintNum === 2) workspaceState[probId].showHint2 = !workspaceState[probId].showHint2;
+            renderWorkspace();
+        };
+
+        window.toggleSolution = function(probId) {
+            workspaceState[probId].showSolution = !workspaceState[probId].showSolution;
+            renderWorkspace();
+        };
+
+        window.checkAnswer = async function(e, probId) {
+            e.preventDefault();
+            const prob = allProblems.find(p => p.id === probId);
+            if (!prob) return;
+
+            const userVal = (workspaceState[probId].userAnswer || '').trim().toLowerCase();
+            if (!userVal) {
+                showToast(UI_TEXT[currentLang].emptyInputMsg);
+                return;
+            }
+
+            const correctVal = String(prob.answer).trim().toLowerCase();
+            if (userVal === correctVal) {
+                workspaceState[probId].feedback = 'correct';
+                workspaceState[probId].showSolution = true;
+                solvedIds.add(probId);
+                updateSolvedCounter();
+                renderProblemList();
+                renderWorkspace();
+
+                // Save progress to Firestore
+                if (db && currentUser) {
+                    try {
+                        const progressDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'solved_problems', probId);
+                        await setDoc(progressDoc, { solvedAt: Date.now() });
+                    } catch (err) {
+                        console.error("Failed to save progress:", err);
+                    }
+                }
+            } else {
+                workspaceState[probId].feedback = 'wrong';
+                renderWorkspace();
+            }
+        };
+
+        // ==========================================
+        // 7. ADD NEW PROBLEM MODAL & FIRESTORE SAVE
+        // ==========================================
+        window.openAddModal = function() {
+            document.getElementById('add-modal').classList.remove('hidden');
+        };
+
+        window.closeAddModal = function() {
+            document.getElementById('add-modal').classList.add('hidden');
+        };
+
+        window.updateLivePreview = function() {
+            const bn = document.getElementById('inp-statement-bn').value;
+            const en = document.getElementById('inp-statement-en').value;
+            const previewEl = document.getElementById('live-math-preview');
+            previewEl.innerHTML = (currentLang === 'bn' ? (bn || en) : (en || bn)) || '...';
+            renderMath(previewEl);
+        };
+
+        window.handleSaveProblem = async function(e) {
+            e.preventDefault();
+            const t = UI_TEXT[currentLang];
+            const saveBtn = document.getElementById('btn-save-submit');
+            saveBtn.disabled = true;
+            document.getElementById('btn-save').textContent = t.savingBtn;
+
+            const newProblem = {
+                category: document.getElementById('inp-category').value,
+                level: document.getElementById('inp-level').value,
+                source: document.getElementById('inp-source').value.trim(),
+                answer: document.getElementById('inp-answer').value.trim(),
+                title: {
+                    bn: document.getElementById('inp-title-bn').value.trim(),
+                    en: document.getElementById('inp-title-en').value.trim()
+                },
+                statement: {
+                    bn: document.getElementById('inp-statement-bn').value.trim(),
+                    en: document.getElementById('inp-statement-en').value.trim()
+                },
+                hints: {
+                    bn: [
+                        document.getElementById('inp-hint1-bn').value.trim(),
+                        document.getElementById('inp-hint2-bn').value.trim()
+                    ].filter(Boolean),
+                    en: [
+                        document.getElementById('inp-hint1-en').value.trim(),
+                        document.getElementById('inp-hint2-en').value.trim()
+                    ].filter(Boolean)
+                },
+                solution: {
+                    bn: document.getElementById('inp-solution-bn').value.trim(),
+                    en: document.getElementById('inp-solution-en').value.trim()
+                },
+                createdAt: Date.now()
+            };
+
+            try {
+                if (db && currentUser) {
+                    const problemsRef = collection(db, 'artifacts', appId, 'public', 'data', 'olympiad_problems');
+                    const docRef = await addDoc(problemsRef, newProblem);
+                    activeProblemId = docRef.id;
+                } else {
+                    // Local fallback if offline
+                    const localId = 'local-' + Date.now();
+                    allProblems.unshift({ id: localId, ...newProblem });
+                    activeProblemId = localId;
+                    applyFilters();
+                }
+
+                document.getElementById('add-problem-form').reset();
+                closeAddModal();
+                showToast(t.savedSuccess);
+            } catch (err) {
+                console.error("Error saving problem:", err);
+                showToast("Error saving problem.");
+            } finally {
+                saveBtn.disabled = false;
+                document.getElementById('btn-save').textContent = t.saveBtn;
+            }
+        };
+
+        // ==========================================
+        // 8. LANGUAGE, THEME & TOAST HELPERS
+        // ==========================================
+        window.toggleLanguage = function() {
+            currentLang = currentLang === 'bn' ? 'en' : 'bn';
+            document.documentElement.lang = currentLang;
+            updateStaticLabels();
+            renderProblemList();
+            renderWorkspace();
+        };
+
+        window.toggleTheme = function() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.setAttribute('data-lucide', 'moon');
+            } else {
+                html.classList.add('dark');
+                icon.setAttribute('data-lucide', 'sun');
+            }
+            lucide.createIcons();
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        // Boot App
+        window.addEventListener('DOMContentLoaded', () => {
+            updateStaticLabels();
+            applyFilters();
+            lucide.createIcons();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
